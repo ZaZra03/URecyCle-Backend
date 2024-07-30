@@ -1,0 +1,33 @@
+# Node modules
+
+# Log files
+*.log
+
+# Environment variables
+.env
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# npm package lock file (if you prefer not to commit it, but typically it's good to keep it)
+# package-lock.json
+
+# Build output
+dist/
+build/
+
+# Temporary files
+*.tmp
+*.swp
+
+# IDE/editor files
+.vscode/
+.idea/
+
+# Test coverage reports
+coverage/
+
+# Miscellaneous
+*.tgz
+*.gz
