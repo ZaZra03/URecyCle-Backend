@@ -7,43 +7,42 @@ const userSchema = new Schema({
     email: {
         type: String,
         lowercase: true,
-        required: [true, "userName can't be empty"],
-        // @ts-ignore
+        required: [true, "Email can't be empty"],
         match: [
             /^([\w-\.]+@([\w-]+\.)+[\w-]{2,4})?$/,
-            "userName format is not correct",
+            "Email format is not correct",
         ],
         unique: true,
     },
     password: {
         type: String,
-        required: [true, "password is required"],
+        required: [true, "Password is required"],
     },
-},{timestamps:true});
+}, { timestamps: true });
 
-
-// used while encrypting user entered password
-userSchema.pre("save",async function(){
-    var user = this;
-    if(!user.isModified("password")){
-        return
+// Pre-save hook to hash the password
+userSchema.pre("save", async function(next) {
+    const user = this;
+    if (!user.isModified("password")) {
+        return next();
     }
-    try{
+    try {
         const salt = await bcrypt.genSalt(10);
-        const hash = await bcrypt.hash(user.password,salt);
-
+        const hash = await bcrypt.hash(user.password, salt);
         user.password = hash;
-    }catch(err){
-        throw err;
+        next();
+    } catch (err) {
+        next(err);
     }
 });
 
-
-//used while signIn decrypt
-userSchema.methods.comparePassword = async function (candidatePassword) {
+// Method to compare entered password with hashed password
+userSchema.methods.comparePassword = async function(candidatePassword) {
     try {
-        console.log('----------------no password',this.password);
-        // @ts-ignore
+        // Ensure this.password is a string
+        if (typeof this.password !== 'string') {
+            throw new Error('Password is not set properly');
+        }
         const isMatch = await bcrypt.compare(candidatePassword, this.password);
         return isMatch;
     } catch (error) {
@@ -51,5 +50,5 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
     }
 };
 
-const UserModel = db.model('user',userSchema);
+const UserModel = db.model('User', userSchema);
 module.exports = UserModel;

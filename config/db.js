@@ -1,11 +1,10 @@
 const mongoose = require('mongoose');
 
-// Correct connection string with a single slash after the port number
-const connection = mongoose.createConnection(`mongodb://127.0.0.1:27017/URecyCle`)
-    .on('open', () => { console.log("MongoDB Connected"); })
-    .on('error', () => {
-        console.log("MongoDB Connection error");
-    });
+const uri = 'mongodb://127.0.0.1:27017/URecyCle';
 
-module.exports = connection;
+// Connect to MongoDB
+mongoose.connect(uri)
+    .then(() => console.log('MongoDB Connected'))
+    .catch(err => console.error('MongoDB Connection error:', err));
 
+module.exports = mongoose;

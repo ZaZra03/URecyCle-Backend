@@ -2,53 +2,58 @@ const UserServices = require('../services/user_service');
 
 exports.register = async (req, res, next) => {
     try {
-        console.log("---req body---", req.body);
         const { email, password } = req.body;
-        const duplicate = await UserServices.getUserByEmail(email);
-        if (duplicate) {
-            throw new Error(`UserName ${email}, Already Registered`)
+
+        // Basic validation
+        if (!email || !password) {
+            return res.status(400).json({ status: false, error: 'Email and password are required' });
         }
-        const response = await UserServices.registerUser(email, password);
 
-        res.json({ status: true, success: 'User registered successfully' });
+        // Check if user already exists
+        const existingUser = await UserServices.getUserByEmail(email);
+        if (existingUser) {
+            return res.status(400).json({ status: false, error: `User with email ${email} is already registered` });
+        }
 
+        // Register new user
+        await UserServices.registerUser(email, password);
+        res.status(201).json({ status: true, success: 'User registered successfully' });
 
     } catch (err) {
-        console.log("---> err -->", err);
-        next(err);
+        console.error("Error registering user:", err.message); // Log error message
+        next(err); // Pass error to global error handler
     }
-}
+};
 
 exports.login = async (req, res, next) => {
     try {
-
         const { email, password } = req.body;
 
+        // Basic validation
         if (!email || !password) {
-            throw new Error('Parameter are not correct');
+            return res.status(400).json({ status: false, error: 'Email and password are required' });
         }
-        let user = await UserServices.checkUser(email);
+
+        // Check if user exists
+        const user = await UserServices.checkUser(email);
         if (!user) {
-            throw new Error('User does not exist');
+            return res.status(404).json({ status: false, error: 'User does not exist' });
         }
 
+        // Verify password
         const isPasswordCorrect = await user.comparePassword(password);
-
-        if (isPasswordCorrect === false) {
-            throw new Error(`Username or Password does not match`);
+        if (!isPasswordCorrect) {
+            return res.status(401).json({ status: false, error: 'Invalid email or password' });
         }
 
-        // Creating Token
+        // Generate JWT token
+        const tokenData = { _id: user._id, email: user.email };
+        const token = await UserServices.generateAccessToken(tokenData, process.env.JWT_SECRET, '1h');
 
-        let tokenData;
-        tokenData = { _id: user._id, email: user.email };
-    
+        res.status(200).json({ status: true, success: 'Login successful', token });
 
-        const token = await UserServices.generateAccessToken(tokenData,"secret","1h")
-
-        res.status(200).json({ status: true, success: "sendData", token: token });
     } catch (error) {
-        console.log(error, 'err---->');
-        next(error);
+        console.error("Error logging in user:", error.message); // Log error message
+        next(error); // Pass error to global error handler
     }
-}
+};
