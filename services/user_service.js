@@ -3,45 +3,66 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
 class UserServices {
-    static async registerUser(email, password) {
+    // Register a new user
+    static async registerUser(email, password, firstName, lastName, studentNumber) {
         try {
-            // Check if user already exists
+            // Check if the user already exists by email
             const existingUser = await UserModel.findOne({ email });
             if (existingUser) {
                 throw new Error("User already exists");
             }
 
-            // Hash the password before saving
+            // Check if the student number already exists
+            const existingStudentNumber = await UserModel.findOne({ studentNumber });
+            if (existingStudentNumber) {
+                throw new Error("Student number already exists");
+            }
+
+            // Hash the password before saving the user
             const salt = await bcrypt.genSalt(10);
             const hashedPassword = await bcrypt.hash(password, salt);
+            console.log(hashedPassword);
 
-            // Create and save new user
-            const createUser = new UserModel({ email, password: hashedPassword });
-            return await createUser.save();
+            // Create and save the new user
+            const newUser = new UserModel({ email, password: hashedPassword, firstName, lastName, studentNumber });
+            return await newUser.save();
         } catch (err) {
-            console.error("Error registering user:", err.message); // Log error message without sensitive info
+            console.error("Error registering user:", err.message); // Log the error message without sensitive info
             throw err;
         }
     }
 
+    // Get user details by email
     static async getUserByEmail(email) {
         try {
             return await UserModel.findOne({ email });
         } catch (err) {
-            console.error("Error fetching user by email:", err.message); // Log error message without sensitive info
+            console.error("Error fetching user by email:", err.message); // Log the error message without sensitive info
             throw err;
         }
     }
 
+    // Get user details by student number
+    static async getUserByStudentNumber(studentNumber) {
+        try {
+            return await UserModel.findOne({ studentNumber });
+        } catch (err) {
+            console.error("Error fetching user by student number:", err.message); // Log the error message without sensitive info
+            throw err;
+        }
+    }
+
+    // Check if a user exists by email
     static async checkUser(email) {
         try {
             return await UserModel.findOne({ email });
         } catch (err) {
-            console.error("Error checking user:", err.message); // Log error message without sensitive info
+            console.error("Error checking user:", err.message); // Log the error message without sensitive info
             throw err;
         }
     }
 
+    // Generate a JWT access token
     static async generateAccessToken(tokenData, JWTSecret_Key, JWT_EXPIRE) {
         if (!JWTSecret_Key || !JWT_EXPIRE) {
             throw new Error("JWT secret key or expiration time is missing");
@@ -50,7 +71,7 @@ class UserServices {
         try {
             return jwt.sign(tokenData, JWTSecret_Key, { expiresIn: JWT_EXPIRE });
         } catch (err) {
-            console.error("Error generating access token:", err.message); // Log error message without sensitive info
+            console.error("Error generating access token:", err.message); // Log the error message without sensitive info
             throw err;
         }
     }

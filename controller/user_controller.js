@@ -2,11 +2,16 @@ const UserServices = require('../services/user_service');
 
 exports.register = async (req, res, next) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, firstName, lastName, studentNumber } = req.body;
 
         // Basic validation
-        if (!email || !password) {
-            return res.status(400).json({ status: false, error: 'Email and password are required' });
+        if (!email || !password || !firstName || !lastName || !studentNumber) {
+            return res.status(400).json({ status: false, error: 'All fields are required' });
+        }
+
+        // Validate the length of studentNumber
+        if (studentNumber.length !== 7) {
+            return res.status(400).json({ status: false, error: 'Student number must be exactly 7 characters long' });
         }
 
         // Check if user already exists
@@ -15,45 +20,51 @@ exports.register = async (req, res, next) => {
             return res.status(400).json({ status: false, error: `User with email ${email} is already registered` });
         }
 
+        // Check if student number already exists
+        const existingStudentNumber = await UserServices.getUserByStudentNumber(studentNumber);
+        if (existingStudentNumber) {
+            return res.status(400).json({ status: false, error: `Student number ${studentNumber} is already registered` });
+        }
+
         // Register new user
-        await UserServices.registerUser(email, password);
+        await UserServices.registerUser(email, password, firstName, lastName, studentNumber);
         res.status(201).json({ status: true, success: 'User registered successfully' });
 
     } catch (err) {
-        console.error("Error registering user:", err.message); // Log error message
+        console.error("Error registering user:", err); // Log the full error object
         next(err); // Pass error to global error handler
     }
 };
 
 exports.login = async (req, res, next) => {
     try {
-        const { email, password } = req.body;
+        const { studentNumber, password } = req.body;
 
-        // Basic validation
-        if (!email || !password) {
-            return res.status(400).json({ status: false, error: 'Email and password are required' });
+        if (!studentNumber || !password) {
+            return res.status(400).json({ status: false, error: 'Student number and password are required' });
         }
 
-        // Check if user exists
-        const user = await UserServices.checkUser(email);
+        const user = await UserServices.getUserByStudentNumber(studentNumber);
+        console.log('User fetched:', user); // Log fetched user details
+
         if (!user) {
             return res.status(404).json({ status: false, error: 'User does not exist' });
         }
 
-        // Verify password
         const isPasswordCorrect = await user.comparePassword(password);
+        console.log('Password match:', isPasswordCorrect); // Log password comparison result
+
         if (!isPasswordCorrect) {
-            return res.status(401).json({ status: false, error: 'Invalid email or password' });
+            return res.status(401).json({ status: false, error: 'Invalid student number or password' });
         }
 
-        // Generate JWT token
-        const tokenData = { _id: user._id, email: user.email };
+        const tokenData = { _id: user._id, studentNumber: user.studentNumber };
         const token = await UserServices.generateAccessToken(tokenData, process.env.JWT_SECRET, '1h');
 
         res.status(200).json({ status: true, success: 'Login successful', token });
 
     } catch (error) {
-        console.error("Error logging in user:", error.message); // Log error message
-        next(error); // Pass error to global error handler
+        console.error("Error logging in user:", error); // Log the full error object
+        next(error);
     }
 };
