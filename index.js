@@ -1,5 +1,6 @@
 const app = require("./app");
-const db = require('./config/db')
+const db = require('./config/db');
+require('dotenv').config();
 
 const port = 3000;
 

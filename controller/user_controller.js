@@ -62,6 +62,7 @@ exports.login = async (req, res, next) => {
         const token = await UserServices.generateAccessToken(tokenData, process.env.JWT_SECRET, '1h');
 
         res.status(200).json({ status: true, success: 'Login successful', token });
+        // res.status(200).json({ status: true, success: 'Login successful'});
 
     } catch (error) {
         console.error("Error logging in user:", error); // Log the full error object

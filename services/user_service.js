@@ -18,13 +18,17 @@ class UserServices {
                 throw new Error("Student number already exists");
             }
 
-            // Hash the password before saving the user
-            const salt = await bcrypt.genSalt(10);
-            const hashedPassword = await bcrypt.hash(password, salt);
-            console.log(hashedPassword);
+            // Hash the password
+            const hashedPassword = await bcrypt.hash(password, 10);
 
             // Create and save the new user
-            const newUser = new UserModel({ email, password: hashedPassword, firstName, lastName, studentNumber });
+            const newUser = new UserModel({ 
+                email, 
+                password: hashedPassword, 
+                firstName, 
+                lastName, 
+                studentNumber 
+            });
             return await newUser.save();
         } catch (err) {
             console.error("Error registering user:", err.message); // Log the error message without sensitive info
@@ -63,7 +67,7 @@ class UserServices {
     }
 
     // Generate a JWT access token
-    static async generateAccessToken(tokenData, JWTSecret_Key, JWT_EXPIRE) {
+    static generateAccessToken(tokenData, JWTSecret_Key, JWT_EXPIRE) {
         if (!JWTSecret_Key || !JWT_EXPIRE) {
             throw new Error("JWT secret key or expiration time is missing");
         }
