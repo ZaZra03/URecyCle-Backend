@@ -69,3 +69,20 @@ exports.login = async (req, res, next) => {
         next(error);
     }
 };
+
+exports.getUser = async (req, res, next) => {
+    try {
+        // Assuming you have some way to identify the user, e.g., from the token
+        const userId = req.user._id;
+        const user = await UserServices.getUserById(userId);
+
+        if (!user) {
+            return res.status(404).json({ status: false, error: 'User not found' });
+        }
+
+        res.status(200).json({ status: true, user });
+    } catch (error) {
+        console.error("Error fetching user:", error);
+        next(error);
+    }
+};
