@@ -1,4 +1,5 @@
 const UserModel = require("../models/user_model");
+const LeaderboardModel = require("../models/leaderboard_model");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
@@ -18,18 +19,26 @@ class UserServices {
                 throw new Error("Student number already exists");
             }
 
-            // Hash the password
-            const hashedPassword = await bcrypt.hash(password, 10);
-
             // Create and save the new user
-            const newUser = new UserModel({ 
-                email, 
-                password: hashedPassword, 
-                firstName, 
-                lastName, 
-                studentNumber 
+            const newUser = new UserModel({
+                email,
+                password: password,
+                firstName,
+                lastName,
+                studentNumber
             });
-            return await newUser.save();
+            await newUser.save();
+
+            // Create a leaderboard entry for the new user
+            const newLeaderboardEntry = new LeaderboardModel({
+                name: firstName,
+                department: "N/A",  // or assign a department based on your logic
+                points: 0  // Initialize points to 0
+            });
+            await newLeaderboardEntry.save();
+
+            return newUser;
+            
         } catch (err) {
             console.error("Error registering user:", err.message); // Log the error message without sensitive info
             throw err;
