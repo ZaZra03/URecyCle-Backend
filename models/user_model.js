@@ -30,13 +30,28 @@ const userSchema = new Schema({
         type: String,
         required: [true, "Student number is required"],
         unique: true,
-        minlength: [7, 'Student number must be exactly 7 characters long'],
-        maxlength: [7, 'Student number must be exactly 7 characters long']
+        validate: {
+            validator: function(value) {
+                if (this.role === 'admin') {
+                    return true; // No length check for admin users
+                }
+                return value && value.length === 7; // Must be 7 characters for non-admin users
+            },
+            message: 'Student number must be exactly 7 characters'
+        }
+        // minlength: [7, 'Student number must be exactly 7 characters long'],
+        // maxlength: [7, 'Student number must be exactly 7 characters long']
+
+    },
+    role: {
+        type: String,
+        enum: ['student', 'admin'],
+        default: 'student'
     }
 }, { timestamps: true });
 
 // Pre-save hook to hash the password
-userSchema.pre("save", async function(next) {
+userSchema.pre("save", async function (next) {
     const user = this;
 
     if (!user.isModified("password")) {
@@ -60,7 +75,7 @@ userSchema.pre("save", async function(next) {
 
 
 // Method to compare entered password with hashed password
-userSchema.methods.comparePassword = async function(candidatePassword) {
+userSchema.methods.comparePassword = async function (candidatePassword) {
     try {
         console.log('Stored hashed password:', this.password); // Debug log
         console.log('Candidate password:', candidatePassword); // Debug log
@@ -82,7 +97,7 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
 
 
 // Method to convert a UserModel object into a plain JavaScript object without sensitive information
-userSchema.methods.toSafeObject = function() {
+userSchema.methods.toSafeObject = function () {
     const userObject = this.toObject({ virtuals: true }); // Use Mongoose's toObject method
     delete userObject.password; // Remove the password field
     return userObject;
