@@ -1,8 +1,8 @@
 const UserServices = require('../services/user_service');
 
-exports.register = async (req, res, next) => {
+exports.register = async (req, res) => {
     try {
-        const { email, password, firstName, lastName, studentNumber } = req.body;
+        const { email, password, firstName, lastName, studentNumber, role } = req.body;
 
         // Basic validation
         if (!email || !password || !firstName || !lastName || !studentNumber) {
@@ -27,16 +27,35 @@ exports.register = async (req, res, next) => {
         }
 
         // Register new user
-        await UserServices.registerUser(email, password, firstName, lastName, studentNumber);
-        res.status(201).json({ status: true, success: 'User registered successfully' });
+        const user = await UserServices.registerUser(email, password, firstName, lastName, studentNumber, role);
+        // res.status(201).json({ status: true, success: 'User registered successfully' });
+
+        const tokenData = { _id: user._id, studentNumber: user.studentNumber };
+        const token = UserServices.generateAccessToken(tokenData, process.env.JWT_SECRET, '1h');
+
+        const responseData = { status: true, success: 'User registered successfully', token, user: {role: user.role} };
+
+        res.status(201).json(responseData); 
 
     } catch (err) {
         console.error("Error registering user:", err); // Log the full error object
-        next(err); // Pass error to global error handler
     }
 };
 
-exports.login = async (req, res, next) => {
+// exports.adminRegister = async (req, res, next) => {
+//     try {
+//         // Register new user
+//         const { email, password, firstName, lastName, studentNumber, role } = req.body;
+//         await UserServices.registerUser(email, password, firstName, lastName, studentNumber, role);
+//         res.status(201).json({ status: true, success: 'User registered successfully' });
+
+//     } catch (err) {
+//         console.error("Error registering user:", err); // Log the full error object
+//         next(err); // Pass error to global error handler
+//     }
+// };
+
+exports.login = async (req, res) => {
     try {
         const { studentNumber, password } = req.body;
 
@@ -59,20 +78,31 @@ exports.login = async (req, res, next) => {
         }
 
         const tokenData = { _id: user._id, studentNumber: user.studentNumber };
-        const token = await UserServices.generateAccessToken(tokenData, process.env.JWT_SECRET, '1h');
+        const token = UserServices.generateAccessToken(tokenData, process.env.JWT_SECRET, '1h');
+        // res.cookie('jwt', token, { httpOnly: true, maxAge: 3600 * 1000 });
 
-        res.status(200).json({ status: true, success: 'Login successful', token });
+        const responseData = { status: true, success: 'Login successful', token, user: {role: user.role} };
+
+        res.status(200).json(responseData); 
         // res.status(200).json({ status: true, success: 'Login successful'});
+        console.log(responseData);
 
     } catch (error) {
         console.error("Error logging in user:", error); // Log the full error object
-        next(error);
     }
 };
 
-exports.getUser = async (req, res, next) => {
+exports.logout = async(req, res) => {
+
+}
+
+exports.getUser = async (req, res) => {
     try {
-        // Assuming you have some way to identify the user, e.g., from the token
+        console.log('req.user:', req.user); // Check if req.user is set
+        if (!req.user) {
+            return res.status(401).json({ status: false, error: 'User not authenticated' });
+        }
+
         const userId = req.user._id;
         const user = await UserServices.getUserById(userId);
 
@@ -83,6 +113,6 @@ exports.getUser = async (req, res, next) => {
         res.status(200).json({ status: true, user });
     } catch (error) {
         console.error("Error fetching user:", error);
-        next(error);
+        res.status(500).json({ status: false, error: 'Internal server error' });
     }
 };

@@ -1,11 +1,12 @@
 const UserModel = require("../models/user_model");
 const LeaderboardModel = require("../models/leaderboard_model");
+const mongoose = require('mongoose');
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
 class UserServices {
     // Register a new user
-    static async registerUser(email, password, firstName, lastName, studentNumber) {
+    static async registerUser(email, password, firstName, lastName, studentNumber, role) {
         try {
             // Check if the user already exists by email
             const existingUser = await UserModel.findOne({ email });
@@ -25,20 +26,23 @@ class UserServices {
                 password: password,
                 firstName,
                 lastName,
-                studentNumber
+                studentNumber,
+                role
             });
             await newUser.save();
 
-            // Create a leaderboard entry for the new user
-            const newLeaderboardEntry = new LeaderboardModel({
-                name: firstName,
-                department: "N/A",  // or assign a department based on your logic
-                points: 0  // Initialize points to 0
-            });
-            await newLeaderboardEntry.save();
+            if (newUser.role === 'student') {
+                // Create a leaderboard entry for the new user
+                const newLeaderboardEntry = new LeaderboardModel({
+                    name: firstName,
+                    department: "N/A",  // or assign a department based on your logic
+                    points: 0  // Initialize points to 0
+                });
+                await newLeaderboardEntry.save();
+            }
 
             return newUser;
-            
+
         } catch (err) {
             console.error("Error registering user:", err.message); // Log the error message without sensitive info
             throw err;
@@ -72,6 +76,29 @@ class UserServices {
         } catch (err) {
             console.error("Error checking user:", err.message); // Log the error message without sensitive info
             throw err;
+        }
+    }
+
+    static async getUserById(userId) {
+        try {
+            // Validate the provided userId (simple check for validity)
+            if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+                throw new Error('Invalid user ID');
+            }
+
+            // Find the user by ID
+            const user = await UserModel.findById(userId).exec();
+            
+            // Return null if user not found
+            if (!user) {
+                return null;
+            }
+
+            // Return user object
+            return user;
+        } catch (err) {
+            console.error("Error fetching user by ID:", err.message); // Log the error message
+            throw err; // Rethrow error to be handled by the caller
         }
     }
 
