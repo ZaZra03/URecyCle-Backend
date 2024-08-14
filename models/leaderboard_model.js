@@ -7,9 +7,12 @@ const leaderboardEntrySchema = new Schema({
     name: {
         type: String,
     },
-    department: {
+    studentNumber: {
         type: String,
-        default: 'N/A'
+        unique: true
+    },
+    college: {
+        type: String,
     },
     points: {
         type: Number,

@@ -2,10 +2,10 @@ const UserServices = require('../services/user_service');
 
 exports.register = async (req, res) => {
     try {
-        const { email, password, firstName, lastName, studentNumber, role } = req.body;
+        const { email, password, firstName, lastName, studentNumber, college, role } = req.body;
 
         // Basic validation
-        if (!email || !password || !firstName || !lastName || !studentNumber) {
+        if (!email || !password || !firstName || !lastName || !studentNumber || !college) {
             return res.status(400).json({ status: false, error: 'All fields are required' });
         }
 
@@ -27,7 +27,7 @@ exports.register = async (req, res) => {
         }
 
         // Register new user
-        const user = await UserServices.registerUser(email, password, firstName, lastName, studentNumber, role);
+        const user = await UserServices.registerUser(email, password, firstName, lastName, studentNumber, college, role);
         // res.status(201).json({ status: true, success: 'User registered successfully' });
 
         const tokenData = { _id: user._id, studentNumber: user.studentNumber };

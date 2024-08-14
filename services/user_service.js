@@ -6,7 +6,7 @@ const bcrypt = require("bcrypt");
 
 class UserServices {
     // Register a new user
-    static async registerUser(email, password, firstName, lastName, studentNumber, role) {
+    static async registerUser(email, password, firstName, lastName, studentNumber, college, role) {
         try {
             // Check if the user already exists by email
             const existingUser = await UserModel.findOne({ email });
@@ -27,6 +27,7 @@ class UserServices {
                 firstName,
                 lastName,
                 studentNumber,
+                college,
                 role
             });
             await newUser.save();
@@ -34,8 +35,10 @@ class UserServices {
             if (newUser.role === 'student') {
                 // Create a leaderboard entry for the new user
                 const newLeaderboardEntry = new LeaderboardModel({
+                    _id: newUser._id,
                     name: firstName,
-                    department: "N/A",  // or assign a department based on your logic
+                    studentNumber: studentNumber,
+                    college: college,  // or assign a department based on your logic
                     points: 0  // Initialize points to 0
                 });
                 await newLeaderboardEntry.save();

@@ -43,6 +43,10 @@ const userSchema = new Schema({
         // maxlength: [7, 'Student number must be exactly 7 characters long']
 
     },
+    college: {
+        type: String,
+        required: [true, "College department is required"]
+    },
     role: {
         type: String,
         enum: ['student', 'admin'],
