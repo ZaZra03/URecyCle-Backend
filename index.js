@@ -6,4 +6,5 @@ const port = 3000;
 
 app.listen(port,()=>{
     console.log(`Server Listening on Port http://localhost:${port}`);
+    // console.log(`Server Listening on Port mongodb+srv://admin:admin@urecycle.dls4p.mongodb.net/`);
 })

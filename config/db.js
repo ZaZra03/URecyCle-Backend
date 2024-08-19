@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 
+const uri_atlas = 'mongodb+srv://admin:admin@urecycle.dls4p.mongodb.net/?retryWrites=true&w=majority&appName=URecyCle';
+
 const uri = 'mongodb://127.0.0.1:27017/URecyCle';
+
 
 // Connect to MongoDB
 mongoose.connect(uri)
