@@ -15,5 +15,12 @@ router.get("/user", authMiddleware, UserController.getUser);
 
 router.get("/leaderboard", LeaderboardController.getEntries);
 
+router.get("/leaderboard/:studentNumber", LeaderboardController.getEntryByStudentNumber);
+
+router.get("/top-entries", LeaderboardController.getTopEntries);
+
+router.post('/leaderboard/:studentNumber/add-points', LeaderboardController.addPointsToUser);
+
+
 
 module.exports = router;
