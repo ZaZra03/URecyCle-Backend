@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "urecycle-e2497",
+  "private_key_id": "ac4d14bf51d72f7ae7c740c68ead1d2d33d26546",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC5KigOUHlEE1vw\nuVGCZGfTMcO55rcfva/oBdkCu0KJq9ckFil1mKGEXul60YGTCfW3df6mOy5jRDbt\n0qEbN63eKzVW5dYtwykQCx2Iu2CiG7nbQj95lKxElXxmPujMMkMibbeVVcX9M541\nHx1xvqoLQr0Z0ExUjfyc2v3XHZJVTU6ols2RNx3CwcJNDafE6oCPR+rMugEnH+PS\nEnaqZt5RKeynoDKE0xogEw2PLL/TGnIGEPXH49KjZeyp7AjU+DkI19NyHc70f0vd\naYPWkp9YSvvlZKI2wNnFVn7E+ZmDn33yhdOe3YmMF0UoxuPsM4aTnv7MUFn3T9FI\nwhFsJk1dAgMBAAECggEAIUf5/iSpvzopjtmIVIL+hF/P+cSFyq86BF60tEB7Q6p+\n124iUpA2C8hRd/FbNFYYc7rCJBfEDTSQGOwAaBd4aVPj2PQjrIMFCOyuiMqBInIQ\nVGASb6Rw2Dz0KJ6LElTAa1pEIpPRq+KQv6SRksW945tByPd/GL2Sl5DnCji2+hzG\nOmR0sCUnArrQ20HQrCgpm1utrNxm4jBz5Fj8if+K4U03kndOwklaJwHiQtHuseQA\ntEDlMYTiMyqeOKCCF0nw9akQ7Z2z9RpDybo2tLOkd12hpj/5JEZ2+kTeA6rzVUnA\nQGdBcc9r/WKo+Dl4p+F40TwSzMu1HqO1itPXEjRkIQKBgQDkCWqXvUFUdsZwAfFw\nBC6ntw7k84faoUIj4uN+MEbLQq6MO/oV8T50a34IXhvokA/CJ6Et5HIdZLZvj9F7\nxIgpSJzZ66+4w4jpf0JOoca2dzswayLI9elMGd0+tMm3CBvt4m5wkb5UeKUnXGkp\nEMkvmOVzhfcvRXimwLbL2l6I0QKBgQDP3uOOYuvL+PSw7T47Hz3sFqTFz++kqEiQ\nZf+mconv2mAxGsBqBND6f5uhzcEPVgVcRMNEnTafen9t588wMa1aZoGohgOmOpA+\nOf1toEdbxMvWIRBM7k9T2E++3Jr2J/5RoeVL4f8O5VYupMU+xxIiJ1Vd1aoL99AD\nG4kNQlZezQKBgQDbMDnnFKEBIRHog9WgyERYLVsBsxv4iFxcxi/JEXpa0gOZA+WE\nxdg0a0Y/oMXOqvqasyD4TcdqfW3mmiTPhL8kf4lU5niHblvhpNMFZfbtWHnqNnC/\nHbBb19iT946UghTmeWmShmSeKUEGLoteT6YyPBMBEdng9DPehQqvs3x+oQKBgEJu\nKKrIUjLNTOV96/VY9qEMW3wcB6nHXelHr3ux/wL39uW6duNqxp5HSaVb6+bKxsvF\n7eFvnJU6wJ6PBleQiKXrPGRu75uf+5jnT2ZJYoShT8MOrfbn8dIJvvJv7dXc0hmk\nc3LctnY8NF6TqbV2SQVBLLbgIYfRmlhj5FioapHBAoGAE4DZ2HZlmFo8j+irWoW0\nGxOAskd1HW+8+T2UnsycUeNrV41qYBqsYdI6qEoNKGUCmK13D4YdVbpNXqm0zEmg\nR+7ONpWJM8iBHB5xWCGfuHvaC/Mp1sbnLpNBP8Y9oWu3Vjyeh48E2VYP2Ofv7Iof\nOKKgCjAOa0k8/4GA0ZG1voE=\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-dfc8p@urecycle-e2497.iam.gserviceaccount.com",
+  "client_id": "108615680775328888241",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-dfc8p%40urecycle-e2497.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
