@@ -6,51 +6,54 @@ const bcrypt = require("bcrypt");
 
 class UserServices {
     // Register a new user
-    static async registerUser(email, password, firstName, lastName, studentNumber, college, role) {
-        try {
-            // Check if the user already exists by email
-            const existingUser = await UserModel.findOne({ email });
-            if (existingUser) {
-                throw new Error("User already exists");
-            }
-
-            // Check if the student number already exists
-            const existingStudentNumber = await UserModel.findOne({ studentNumber });
-            if (existingStudentNumber) {
-                throw new Error("Student number already exists");
-            }
-
-            // Create and save the new user
-            const newUser = new UserModel({
-                email,
-                password: password,
-                firstName,
-                lastName,
-                studentNumber,
-                college,
-                role
-            });
-            await newUser.save();
-
-            if (newUser.role === 'student') {
-                // Create a leaderboard entry for the new user
-                const newLeaderboardEntry = new LeaderboardModel({
-                    _id: newUser._id,
-                    name: firstName,
-                    studentNumber: studentNumber,
-                    college: college,  // or assign a department based on your logic
-                    points: 0  // Initialize points to 0
-                });
-                await newLeaderboardEntry.save();
-            }
-
-            return newUser;
-
-        } catch (err) {
-            console.error("Error registering user:", err.message); // Log the error message without sensitive info
-            throw err;
+// Service:
+static async registerUser(email, password, firstName, lastName, studentNumber, college, role, fcmToken) {
+    try {
+        // Check if the user already exists by email
+        const existingUser = await UserModel.findOne({ email });
+        if (existingUser) {
+            throw new Error("User already exists");
         }
+
+        // Check if the student number already exists
+        const existingStudentNumber = await UserModel.findOne({ studentNumber });
+        if (existingStudentNumber) {
+            throw new Error("Student number already exists");
+        }
+
+        // Create and save the new user
+        const newUser = new UserModel({
+            email,
+            password, // consider hashing the password before saving
+            firstName,
+            lastName,
+            studentNumber,
+            college,
+            role,
+            fcmToken
+        });
+        await newUser.save();
+
+        if (newUser.role === 'student') {
+            // Create a leaderboard entry for the new user
+            const newLeaderboardEntry = new LeaderboardModel({
+                _id: newUser._id,
+                name: firstName,
+                studentNumber,
+                college,  // or assign a department based on your logic
+                points: 0  // Initialize points to 0
+            });
+            await newLeaderboardEntry.save();
+        }
+
+        return newUser;
+
+    } catch (err) {
+        console.error("Error registering user:", err.message); // Log the error message without sensitive info
+        throw err;
     }
+}
+
 
     // Get user details by email
     static async getUserByEmail(email) {
@@ -104,6 +107,17 @@ class UserServices {
             throw err; // Rethrow error to be handled by the caller
         }
     }
+
+    static async getAllStudents() {
+        try {
+            const students = await UserModel.find({ role: 'student' });
+            return students;
+        } catch (err) {
+            console.error("Error fetching all students:", err.message);
+            throw err;
+        }
+    }
+    
 
     // Generate a JWT access token
     static generateAccessToken(tokenData, JWTSecret_Key, JWT_EXPIRE) {

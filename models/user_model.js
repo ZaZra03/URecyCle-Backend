@@ -33,15 +33,12 @@ const userSchema = new Schema({
         validate: {
             validator: function(value) {
                 if (this.role === 'admin') {
-                    return true; // No length check for admin users
+                    return true; 
                 }
-                return value && value.length === 7; // Must be 7 characters for non-admin users
+                return value && value.length === 7;
             },
             message: 'Student number must be exactly 7 characters'
         }
-        // minlength: [7, 'Student number must be exactly 7 characters long'],
-        // maxlength: [7, 'Student number must be exactly 7 characters long']
-
     },
     college: {
         type: String,
@@ -51,6 +48,10 @@ const userSchema = new Schema({
         type: String,
         enum: ['student', 'admin'],
         default: 'student'
+    },
+    fcmToken: {
+        type: String,
+        default: null,
     }
 }, { timestamps: true });
 

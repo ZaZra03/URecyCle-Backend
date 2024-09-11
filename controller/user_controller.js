@@ -2,7 +2,7 @@ const UserServices = require('../services/user_service');
 
 exports.register = async (req, res) => {
     try {
-        const { email, password, firstName, lastName, studentNumber, college, role } = req.body;
+        const { email, password, firstName, lastName, studentNumber, college, role, fcmToken } = req.body;
 
         // Basic validation
         if (!email || !password || !firstName || !lastName || !studentNumber || !college) {
@@ -26,75 +26,64 @@ exports.register = async (req, res) => {
             return res.status(400).json({ status: false, error: `Student number ${studentNumber} is already registered` });
         }
 
-        // Register new user
-        const user = await UserServices.registerUser(email, password, firstName, lastName, studentNumber, college, role);
-        // res.status(201).json({ status: true, success: 'User registered successfully' });
+        // Register new user with FCM token
+        const user = await UserServices.registerUser(email, password, firstName, lastName, studentNumber, college, role, fcmToken);
 
         const tokenData = { _id: user._id, studentNumber: user.studentNumber };
         const token = UserServices.generateAccessToken(tokenData, process.env.JWT_SECRET, '1h');
 
-        const responseData = { status: true, success: 'User registered successfully', token, user: {role: user.role} };
+        const responseData = { status: true, success: 'User registered successfully', token, user: { role: user.role } };
 
-        res.status(201).json(responseData); 
+        res.status(201).json(responseData);
 
     } catch (err) {
         console.error("Error registering user:", err); // Log the full error object
+        res.status(500).json({ status: false, error: 'Internal server error' });
     }
 };
 
-// exports.adminRegister = async (req, res, next) => {
-//     try {
-//         // Register new user
-//         const { email, password, firstName, lastName, studentNumber, role } = req.body;
-//         await UserServices.registerUser(email, password, firstName, lastName, studentNumber, role);
-//         res.status(201).json({ status: true, success: 'User registered successfully' });
-
-//     } catch (err) {
-//         console.error("Error registering user:", err); // Log the full error object
-//         next(err); // Pass error to global error handler
-//     }
-// };
-
 exports.login = async (req, res) => {
     try {
-        const { studentNumber, password } = req.body;
+        const { studentNumber, password, fcmToken } = req.body;
 
         if (!studentNumber || !password) {
             return res.status(400).json({ status: false, error: 'Student number and password are required' });
         }
 
         const user = await UserServices.getUserByStudentNumber(studentNumber);
-        console.log('User fetched:', user); // Log fetched user details
+        console.log('User fetched:', user);
 
         if (!user) {
             return res.status(404).json({ status: false, error: 'User does not exist' });
         }
 
         const isPasswordCorrect = await user.comparePassword(password);
-        console.log('Password match:', isPasswordCorrect); // Log password comparison result
+        console.log('Password match:', isPasswordCorrect);
 
         if (!isPasswordCorrect) {
             return res.status(401).json({ status: false, error: 'Invalid student number or password' });
         }
 
+        // Update the user's FCM token only if the user is not an admin
+        if (user.role === 'student' && fcmToken) {
+            user.fcmToken = fcmToken;
+            await user.save();  // Save the updated user record
+        }
+
         const tokenData = { _id: user._id, studentNumber: user.studentNumber };
         const token = UserServices.generateAccessToken(tokenData, process.env.JWT_SECRET, '1h');
-        // res.cookie('jwt', token, { httpOnly: true, maxAge: 3600 * 1000 });
 
-        const responseData = { status: true, success: 'Login successful', token, user: {role: user.role} };
+        const responseData = { status: true, success: 'Login successful', token, user: { role: user.role } };
 
-        res.status(200).json(responseData); 
-        // res.status(200).json({ status: true, success: 'Login successful'});
+        res.status(200).json(responseData);
         console.log(responseData);
 
     } catch (error) {
-        console.error("Error logging in user:", error); // Log the full error object
+        console.error("Error logging in user:", error);
+        res.status(500).json({ status: false, error: 'Internal server error' });
     }
 };
 
-exports.logout = async(req, res) => {
-
-}
 
 exports.getUser = async (req, res) => {
     try {
@@ -116,3 +105,30 @@ exports.getUser = async (req, res) => {
         res.status(500).json({ status: false, error: 'Internal server error' });
     }
 };
+
+exports.getAllUsers = async (req, res) => {
+    try {
+        const students = await UserServices.getAllStudents();
+        if (!students || students.length === 0) {
+            return res.status(404).json({ status: false, error: 'No students found' });
+        }
+        res.status(200).json({ status: true, users: students });
+    } catch (error) {
+        console.error("Error fetching all users:", error);
+        res.status(500).json({ status: false, error: 'Internal server error' });
+    }
+};
+
+
+// exports.adminRegister = async (req, res, next) => {
+//     try {
+//         // Register new user
+//         const { email, password, firstName, lastName, studentNumber, role } = req.body;
+//         await UserServices.registerUser(email, password, firstName, lastName, studentNumber, role);
+//         res.status(201).json({ status: true, success: 'User registered successfully' });
+
+//     } catch (err) {
+//         console.error("Error registering user:", err); // Log the full error object
+//         next(err); // Pass error to global error handler
+//     }
+// };
