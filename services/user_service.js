@@ -1,59 +1,69 @@
 const UserModel = require("../models/user_model");
 const LeaderboardModel = require("../models/leaderboard_model");
+const UserNotificationModel = require("../models/userNotification_model");
 const mongoose = require('mongoose');
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
 class UserServices {
-    // Register a new user
-// Service:
-static async registerUser(email, password, firstName, lastName, studentNumber, college, role, fcmToken) {
-    try {
-        // Check if the user already exists by email
-        const existingUser = await UserModel.findOne({ email });
-        if (existingUser) {
-            throw new Error("User already exists");
-        }
 
-        // Check if the student number already exists
-        const existingStudentNumber = await UserModel.findOne({ studentNumber });
-        if (existingStudentNumber) {
-            throw new Error("Student number already exists");
-        }
-
-        // Create and save the new user
-        const newUser = new UserModel({
-            email,
-            password, // consider hashing the password before saving
-            firstName,
-            lastName,
-            studentNumber,
-            college,
-            role,
-            fcmToken
-        });
-        await newUser.save();
-
-        if (newUser.role === 'student') {
-            // Create a leaderboard entry for the new user
-            const newLeaderboardEntry = new LeaderboardModel({
-                _id: newUser._id,
-                name: firstName,
+    static async registerUser(email, password, firstName, lastName, studentNumber, college, role, fcmToken) {
+        try {
+            // Check if the user already exists by email
+            const existingUser = await UserModel.findOne({ email });
+            if (existingUser) {
+                throw new Error("User already exists");
+            }
+    
+            // Check if the student number already exists
+            const existingStudentNumber = await UserModel.findOne({ studentNumber });
+            if (existingStudentNumber) {
+                throw new Error("Student number already exists");
+            }
+    
+            // Create and save the new user
+            const newUser = new UserModel({
+                email,
+                password, // consider hashing the password before saving
+                firstName,
+                lastName,
                 studentNumber,
-                college,  // or assign a department based on your logic
-                points: 0  // Initialize points to 0
+                college,
+                role,
+                fcmToken
             });
-            await newLeaderboardEntry.save();
+            await newUser.save();
+            console.log('New user saved:', newUser);
+    
+            if (newUser.role === 'student') {
+                // Create a leaderboard entry for the new user
+                const newLeaderboardEntry = new LeaderboardModel({
+                    _id: newUser._id,
+                    name: firstName,
+                    studentNumber,
+                    college,
+                    points: 0
+                });
+                await newLeaderboardEntry.save();
+                console.log('New leaderboard entry saved:', newLeaderboardEntry);
+    
+                // Create a UserNotification entry for the new user
+                const newUserNotification = new UserNotificationModel({
+                    _id: newUser._id,
+                    studentNumber,
+                    notificationIds: [] // Initialize with an empty array
+                });
+                await newUserNotification.save();
+                console.log('New user notification saved:', newUserNotification);
+            }
+    
+            return newUser;
+    
+        } catch (err) {
+            console.error("Error registering user:", err.message); // Log the error message without sensitive info
+            throw err;
         }
-
-        return newUser;
-
-    } catch (err) {
-        console.error("Error registering user:", err.message); // Log the error message without sensitive info
-        throw err;
     }
-}
-
 
     // Get user details by email
     static async getUserByEmail(email) {

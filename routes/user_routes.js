@@ -24,4 +24,10 @@ router.post('/leaderboard/:studentNumber/add-points', LeaderboardController.addP
 
 router.post('/send-notification', PushNotificationController.sendPushNotification);
 
+router.get('/notifications/:studentNumber', PushNotificationController.getUserNotifications);
+
+router.delete('/notifications/:studentNumber/:notificationId', PushNotificationController.deleteUserNotification);
+
+router.get('/notifications', PushNotificationController.getAllNotifications);
+
 module.exports = router;
