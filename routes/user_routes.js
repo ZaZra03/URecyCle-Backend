@@ -2,6 +2,8 @@ const router = require('express').Router();
 const UserController = require('../controller/user_controller');
 const LeaderboardController = require('../controller/leaderboard_controller');
 const PushNotificationController = require('../controller/pushnotification_controller');
+const TransactionController = require('../controller/transaction_controller');
+const DisposalController = require('../controller/disposal_controller');
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.post("/register",UserController.register);
@@ -29,5 +31,11 @@ router.get('/notifications/:studentNumber', PushNotificationController.getUserNo
 router.delete('/notifications/:studentNumber/:notificationId', PushNotificationController.deleteUserNotification);
 
 router.get('/notifications', PushNotificationController.getAllNotifications);
+
+router.post('/transactions', TransactionController.createTransaction);
+
+router.get('/transactions/:studentNumber', TransactionController.fetchTransactionsByStudentNumber);
+
+router.get('/disposal', DisposalController.fetchTotalDisposals);
 
 module.exports = router;
