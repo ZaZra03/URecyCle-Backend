@@ -65,6 +65,25 @@ class LeaderboardServices {
             throw err;
         }
     }
+    
+    static async deducePointsFromUser(studentNumber, pointsToDeduct) {
+        try {
+            const entry = await LeaderboardEntryModel.findOne({ studentNumber }).exec();
+            if (!entry) {
+                throw new Error('User not found');
+            }
+    
+            // Ensure points don't go below zero
+            entry.points = Math.max(0, entry.points - pointsToDeduct);
+    
+            // Save the updated entry back to the database
+            await entry.save();
+            return entry;
+        } catch (err) {
+            console.error("Error deducting points from user:", err.message);
+            throw err;
+        }
+    }
 }
 
 module.exports = LeaderboardServices;

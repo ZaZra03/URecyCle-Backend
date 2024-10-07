@@ -142,6 +142,36 @@ class UserServices {
             throw err;
         }
     }
+
+    // static async toggleAcceptingWaste(studentNumber, acceptingWaste) {
+    //     try {
+    //         if (!studentNumber) {
+    //             throw new Error('Invalid student number');
+    //         }
+    
+    //         console.log(`Toggling acceptingWaste for studentNumber: ${studentNumber}, new status: ${acceptingWaste}`);
+    
+    //         const user = await UserModel.findOne({ studentNumber: studentNumber });
+    //         if (!user) {
+    //             console.log('User not found');
+    //             throw new Error('User not found');
+    //         }
+    
+    //         // Update acceptingWaste
+    //         console.log(user.acceptingWaste);
+    //         user.acceptingWaste = acceptingWaste;
+    
+    //         // Save the user and ensure it's properly saved
+    //         const updatedUser = await user.save();
+    //         console.log('User updated successfully:', updatedUser);
+    
+    //         return updatedUser;
+    //     } catch (err) {
+    //         console.error("Error toggling acceptingWaste status:", err.message);
+    //         throw err;
+    //     }
+    // }
+    
 }
 
 module.exports = UserServices;

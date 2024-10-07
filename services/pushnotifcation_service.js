@@ -24,7 +24,7 @@ class NotificationService {
         if (!fcmToken) {
             throw new Error('FCM token is required');
         }
-
+    
         const message = {
             notification: {
                 title: title || "Default Title",
@@ -33,12 +33,12 @@ class NotificationService {
             data: data,
             token: fcmToken
         };
-
+    
         try {
             // Send the notification via Firebase Cloud Messaging
             const response = await admin.messaging().send(message);
             console.log("Successfully sent message:", response);
-
+    
             // Save notification to the database
             const notification = await NotificationModel.create({
                 fcmToken,
@@ -47,20 +47,29 @@ class NotificationService {
                 data,
                 status: 'sent'
             });
-
-            // Get the notification ID
+    
             const notificationId = notification._id;
-
+    
             // Update all users with the new notification ID
             await UserNotificationModel.updateMany(
-                {}, // This will update all users
-                { $push: { notificationIds: notificationId } } // Push the notification ID to all users
+                {},
+                { $push: { notificationIds: notificationId } }
             );
-
+    
             return { success: true, message: 'Notification sent and added to all users' };
         } catch (err) {
             console.error("Error sending message:", err);
-
+    
+            if (err.errorInfo.code === 'messaging/registration-token-not-registered') {
+                console.log(`FCM token ${fcmToken} is invalid or unregistered, removing from the database.`);
+                
+                // Remove the invalid FCM token from the database
+                await UserNotificationModel.updateMany(
+                    { fcmToken: fcmToken },
+                    { $pull: { fcmToken: fcmToken } }
+                );
+            }
+    
             // Save failed notification to the database
             await NotificationModel.create({
                 fcmToken,
@@ -69,10 +78,11 @@ class NotificationService {
                 data,
                 status: 'failed'
             });
-
+    
             throw new Error('Error sending notification');
         }
     }
+    
 
     /**
      * Get user notifications by student number.

@@ -24,7 +24,10 @@ const userSchema = new Schema({
     },
     lastName: {
         type: String,
-        required: [true, "Last name is required"],
+        required: function() {
+            return this.role === 'student'; // lastName is required only for students
+        },
+        message: "Last name is required for student users."
     },
     studentNumber: {
         type: String,
@@ -35,19 +38,29 @@ const userSchema = new Schema({
                 if (this.role === 'admin') {
                     return true; 
                 }
-                return value && value.length === 7;
+                return value && value.length === 7; // Ensure student number is 7 characters long for students
             },
-            message: 'Student number must be exactly 7 characters'
+            message: 'Student number must be exactly 7 characters.'
         }
     },
     college: {
         type: String,
-        required: [true, "College department is required"]
+        required: function() {
+            return this.role === 'student'; // college is required only for students
+        },
+        message: "College is required for student users."
     },
     role: {
         type: String,
         enum: ['student', 'admin'],
         default: 'student'
+    },
+    acceptingWaste: {
+        type: Boolean,
+        required: function() {
+            return this.role === 'admin'; // acceptingWaste is required only for admins
+        },
+        message: "Accepting waste status is required for admin users."
     },
     fcmToken: {
         type: String,
@@ -78,7 +91,6 @@ userSchema.pre("save", async function (next) {
     }
 });
 
-
 // Method to compare entered password with hashed password
 userSchema.methods.comparePassword = async function (candidatePassword) {
     try {
@@ -91,20 +103,18 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 
         const isMatch = await bcrypt.compare(candidatePassword, this.password);
 
-        console.log('Password match result:', isMatch); // Log the result of the comparison
+        console.log('Password match result:', isMatch);
 
         return isMatch;
     } catch (error) {
-        console.error('Error comparing passwords:', error.message); // Log any errors
+        console.error('Error comparing passwords:', error.message);
         throw error;
     }
 };
 
-
-// Method to convert a UserModel object into a plain JavaScript object without sensitive information
 userSchema.methods.toSafeObject = function () {
-    const userObject = this.toObject({ virtuals: true }); // Use Mongoose's toObject method
-    delete userObject.password; // Remove the password field
+    const userObject = this.toObject({ virtuals: true }); 
+    delete userObject.password;
     return userObject;
 };
 

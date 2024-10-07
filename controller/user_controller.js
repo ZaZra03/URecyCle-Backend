@@ -119,6 +119,38 @@ exports.getAllUsers = async (req, res) => {
     }
 };
 
+exports.toggleAcceptingWaste = async (req, res) => {
+    try {
+        const studentNumber = req.params.studentNumber; 
+        const { acceptingWaste } = req.body;
+
+        console.log(`Received studentNumber: ${studentNumber}`);
+        console.log(`Received acceptingWaste: ${acceptingWaste}`);
+
+        // Check if the user has admin role
+        if (req.user.role !== 'admin') {
+            return res.status(403).json({ status: false, error: 'Access denied' });
+        }
+
+        // Fetch the user by studentNumber
+        const user = await UserServices.getUserByStudentNumber(studentNumber);
+        if (!user) {
+            return res.status(404).json({ status: false, error: 'User not found' });
+        }
+
+        // Update the acceptingWaste status
+        const updatedUser = await UserServices.toggleAcceptingWaste(studentNumber, acceptingWaste);
+        if (!updatedUser) {
+            return res.status(500).json({ status: false, error: 'Failed to update waste acceptance status' });
+        }
+
+        res.status(200).json({ status: true, success: 'User waste acceptance status updated', user: updatedUser });
+    } catch (err) {
+        console.error("Error updating acceptingWaste status:", err);
+        res.status(500).json({ status: false, error: 'Internal server error' });
+    }
+};
+
 
 // exports.adminRegister = async (req, res, next) => {
 //     try {

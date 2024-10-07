@@ -58,3 +58,21 @@ exports.addPointsToUser = async (req, res) => {
   }
 };
 
+exports.deductPointsFromUser = async (req, res) => {
+    const { studentNumber } = req.params;
+    const { pointsToDeduct } = req.body; // Assuming points to deduct are sent in the request body
+
+    try {
+        const updatedEntry = await leaderboardService.deducePointsFromUser(studentNumber, pointsToDeduct);
+        res.status(200).json(updatedEntry); // Send the updated entry back to the client
+    } catch (error) {
+        console.error("Error deducting points from user:", error.message);
+        if (error.message === 'User not found') {
+            res.status(404).json({ message: "User not found" });
+        } else {
+            res.status(500).json({ message: "Internal Server Error" });
+        }
+    }
+};
+
+
