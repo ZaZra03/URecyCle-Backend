@@ -45,6 +45,8 @@ router.post('/transactions', TransactionController.createTransaction);
 
 router.get('/transactions/:studentNumber', TransactionController.fetchTransactionsByStudentNumber);
 
-router.get('/disposal', DisposalController.fetchTotalDisposals);
+router.get('/total-disposal', DisposalController.fetchTotalDisposals);
+
+router.get('/all-disposal', DisposalController.fetchAllDisposals);
 
 module.exports = router;
