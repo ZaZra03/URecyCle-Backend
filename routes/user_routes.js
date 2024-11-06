@@ -17,36 +17,36 @@ router.get("/user", authMiddleware, UserController.getUser);
 
 router.patch('/user/:studentNumber/acceptingWaste', authMiddleware, UserController.toggleAcceptingWaste);
 
-router.patch('/binstate', BinStateController.toggleAcceptingWaste);
+router.patch('/binstate', authMiddleware, BinStateController.toggleAcceptingWaste);
 
-router.get('/binstate', BinStateController.getAcceptingWasteStatus);
+router.get('/binstate', authMiddleware, BinStateController.getAcceptingWasteStatus);
 
-router.get("/all-users", UserController.getAllUsers);
+router.get("/all-users", authMiddleware, UserController.getAllUsers);
 
-router.get("/leaderboard", LeaderboardController.getEntries);
+router.get("/leaderboard", authMiddleware, LeaderboardController.getEntries);
 
-router.get("/leaderboard/:studentNumber", LeaderboardController.getEntryByStudentNumber);
+router.get("/leaderboard/:studentNumber", authMiddleware, LeaderboardController.getEntryByStudentNumber);
 
-router.get("/top-entries", LeaderboardController.getTopEntries);
+router.get("/top-entries", authMiddleware, LeaderboardController.getTopEntries);
 
-router.post('/leaderboard/:studentNumber/add-points', LeaderboardController.addPointsToUser);
+router.post('/leaderboard/:studentNumber/add-points', authMiddleware, LeaderboardController.addPointsToUser);
 
-router.post('/leaderboard/:studentNumber/deduct-points', LeaderboardController.deductPointsFromUser);
+router.post('/leaderboard/:studentNumber/deduct-points', authMiddleware, LeaderboardController.deductPointsFromUser);
 
-router.post('/send-notification', PushNotificationController.sendPushNotification);
+router.post('/send-notification', authMiddleware, PushNotificationController.sendPushNotification);
 
-router.get('/notifications/:studentNumber', PushNotificationController.getUserNotifications);
+router.get('/notifications/:studentNumber', authMiddleware, PushNotificationController.getUserNotifications);
 
-router.delete('/notifications/:studentNumber/:notificationId', PushNotificationController.deleteUserNotification);
+router.delete('/notifications/:studentNumber/:notificationId', authMiddleware, PushNotificationController.deleteUserNotification);
 
-router.get('/notifications', PushNotificationController.getAllNotifications);
+router.get('/notifications', authMiddleware, PushNotificationController.getAllNotifications);
 
-router.post('/transactions', TransactionController.createTransaction);
+router.post('/transactions', authMiddleware, TransactionController.createTransaction);
 
-router.get('/transactions/:studentNumber', TransactionController.fetchTransactionsByStudentNumber);
+router.get('/transactions/:studentNumber', authMiddleware, TransactionController.fetchTransactionsByStudentNumber);
 
-router.get('/total-disposal', DisposalController.fetchTotalDisposals);
+router.get('/total-disposal', authMiddleware, DisposalController.fetchTotalDisposals);
 
-router.get('/all-disposal', DisposalController.fetchAllDisposals);
+router.get('/all-disposal', authMiddleware, DisposalController.fetchAllDisposals);
 
 module.exports = router;
