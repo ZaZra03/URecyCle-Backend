@@ -47,7 +47,7 @@ class LeaderboardServices {
         }
     }
 
-    static async addPointsToUser(studentNumber) {
+    static async addPointsToUser(studentNumber, pointsToAdd) {
         try {
             const entry = await LeaderboardEntryModel.findOne({ studentNumber }).exec();
             if (!entry) {
@@ -55,7 +55,7 @@ class LeaderboardServices {
             }
 
             // Add a fixed 10 points
-            entry.points += 10;
+            entry.points += pointsToAdd;
 
             // Save the updated entry back to the database
             await entry.save();
