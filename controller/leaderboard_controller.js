@@ -41,12 +41,16 @@ exports.getTopEntries = async (req, res) => {
     }
 };
 
-
 exports.addPointsToUser = async (req, res) => {
   const { studentNumber } = req.params;
+  const { pointsToAdd } = req.body; // Get points to add from the request body
+
+  if (typeof pointsToAdd !== 'number' || pointsToAdd <= 0) {
+    return res.status(400).json({ message: "Invalid points value. It must be a positive number." });
+  }
 
   try {
-    const updatedEntry = await leaderboardService.addPointsToUser(studentNumber);
+    const updatedEntry = await leaderboardService.addPointsToUser(studentNumber, pointsToAdd);
     res.status(200).json(updatedEntry); // Send the updated entry back to the client
   } catch (error) {
     console.error("Error adding points to user:", error.message);
