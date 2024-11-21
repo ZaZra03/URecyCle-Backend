@@ -25,38 +25,30 @@ class DisposalService {
         try {
             // Get the current date
             const currentDate = new Date();
-    
-            // Calculate the day of the week (0 = Sunday, 1 = Monday, ..., 6 = Saturday)
+
+            // Find the most recent Monday (start of the week)
             const currentDay = currentDate.getDay();
-    
-            let monday;
-            if (currentDay === 1) {
-                // If today is already Monday, set monday as today
-                monday = new Date(currentDate);
-            } else {
-                // Find the most recent Monday
-                monday = new Date(currentDate);
-                monday.setDate(currentDate.getDate() - (currentDay === 0 ? 6 : currentDay - 1));
-            }
-    
-            // Find the upcoming Sunday (end of the week)
-            const sunday = new Date(monday);
-            sunday.setDate(monday.getDate() + 6);
-    
-            // Query to get weekly disposals between Monday and Sunday
+            const monday = new Date(currentDate);
+            monday.setHours(0, 0, 0, 0); // Reset time to the start of the day
+            monday.setDate(currentDate.getDate() - (currentDay === 0 ? 6 : currentDay - 1)); // Adjust to the last Monday
+
+            // Find the start of the next Monday (exclusive end of this week)
+            const nextMonday = new Date(monday);
+            nextMonday.setDate(monday.getDate() + 7);
+
+            // Query to get weekly disposals between Monday and the next Monday (exclusive)
             const weeklyDisposals = await DisposalModel.aggregate([
                 {
                     $match: {
                         createdAt: {
                             $gte: monday, // Start of the week (Monday)
-                            $lt: sunday, // End of the week (Sunday)
+                            $lt: nextMonday, // Start of the next week (exclusive)
                         },
                     },
                 },
                 {
                     $group: {
                         _id: {
-                            week: { $week: "$createdAt" },
                             dayOfWeek: { $dayOfWeek: "$createdAt" }, // Day of the week
                             wasteType: "$wasteType",
                         },
@@ -67,13 +59,13 @@ class DisposalService {
                     $sort: { "_id.dayOfWeek": 1 }, // Sort by day of the week
                 },
             ]);
-    
+
             return weeklyDisposals;
         } catch (err) {
             console.error("Error fetching weekly disposals:", err.message);
             throw err; // Rethrow error to be handled in the controller
         }
-    }    
+    }
 }
 
 module.exports = DisposalService;
