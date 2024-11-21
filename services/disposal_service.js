@@ -52,7 +52,6 @@ class DisposalService {
                             dayOfWeek: { $dayOfWeek: "$createdAt" }, // Day of the week
                             wasteType: "$wasteType",
                         },
-                        count: { $sum: 1 }, // Count disposals
                     },
                 },
                 {
@@ -60,7 +59,17 @@ class DisposalService {
                 },
             ]);
 
-            return weeklyDisposals;
+            // Format the response to match Flutter's expected model structure
+            const formattedDisposals = weeklyDisposals.map(disposal => {
+                return {
+                    id: '', // Assuming no specific ID; generate as needed
+                    wasteType: disposal._id.wasteType,
+                    createdAt: monday.toISOString(), // Use the Monday date for createdAt and updatedAt
+                    updatedAt: monday.toISOString(),
+                };
+            });
+
+            return formattedDisposals;
         } catch (err) {
             console.error("Error fetching weekly disposals:", err.message);
             throw err; // Rethrow error to be handled in the controller
