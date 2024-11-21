@@ -49,4 +49,6 @@ router.get('/total-disposal', authMiddleware, DisposalController.fetchTotalDispo
 
 router.get('/all-disposal', authMiddleware, DisposalController.fetchAllDisposals);
 
+router.get('/weekly-disposal', authMiddleware, DisposalController.fetchWeeklyDisposals);
+
 module.exports = router;
