@@ -36,30 +36,15 @@ class DisposalService {
             const nextMonday = new Date(monday);
             nextMonday.setDate(monday.getDate() + 7);
     
-            // Query to get weekly disposals between Monday and the next Monday (exclusive)
-            const weeklyDisposals = await DisposalModel.aggregate([
-                {
-                    $match: {
-                        createdAt: {
-                            $gte: monday, // Start of the week (Monday)
-                            $lt: nextMonday, // Start of the next week (exclusive)
-                        },
-                    },
+            // Query to get all individual weekly disposals
+            const weeklyDisposals = await DisposalModel.find({
+                createdAt: {
+                    $gte: monday, // Start of the week (Monday)
+                    $lt: nextMonday, // Start of the next week (exclusive)
                 },
-                {
-                    $group: {
-                        _id: {
-                            dayOfWeek: "$dayOfWeek", // Use precomputed dayOfWeek field
-                            wasteType: "$wasteType",
-                        },
-                    },
-                },
-                {
-                    $sort: { "_id.dayOfWeek": 1 }, // Sort by day of the week
-                },
-            ]);
+            }).sort({ dayOfWeek: 1 }); // Sort by day of the week
     
-            return weeklyDisposals;
+            return weeklyDisposals; // Return all individual documents
         } catch (err) {
             console.error("Error fetching weekly disposals:", err.message);
             throw err; // Rethrow error to be handled in the controller
