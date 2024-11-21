@@ -73,10 +73,16 @@ exports.login = async (req, res) => {
         const tokenData = { _id: user._id, studentNumber: user.studentNumber };
         const token = UserServices.generateAccessToken(tokenData, process.env.JWT_SECRET, '1h');
 
-        const responseData = { status: true, success: 'Login successful', token, user: { role: user.role } };
+        const responseData = { status: true, success: 'Login successful', token, user: { role: user.role, isFirstTimeLoggedIn: user.isFirstTimeLoggedIn } };
 
         res.status(200).json(responseData);
         console.log(responseData);
+
+        if (user.isFirstTimeLoggedIn) {
+            user.isFirstTimeLoggedIn = false;
+            await user.save();
+            console.log('User first-time login flag updated to false');
+        }
 
     } catch (error) {
         console.error("Error logging in user:", error);

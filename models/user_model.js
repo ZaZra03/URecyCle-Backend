@@ -55,12 +55,9 @@ const userSchema = new Schema({
         enum: ['student', 'admin'],
         default: 'student'
     },
-    acceptingWaste: {
+    isFirstTimeLoggedIn: {
         type: Boolean,
-        required: function() {
-            return this.role === 'admin'; // acceptingWaste is required only for admins
-        },
-        message: "Accepting waste status is required for admin users."
+        default: true
     },
     fcmToken: {
         type: String,
