@@ -1,44 +1,53 @@
 const BinStateService = require('../services/binstate_service');
 
-exports.toggleAcceptingWaste = async (req, res) => {
+// Toggle bin state for a specific bin
+exports.toggleBinState = async (req, res) => {
     try {
-        const { acceptingWaste } = req.body;
+        const { binType, acceptingWaste } = req.body;
 
-        console.log(`Received acceptingWaste: ${acceptingWaste}`);
+        if (!binType || acceptingWaste === undefined) {
+            return res.status(400).json({ status: false, error: 'Invalid request: binType and acceptingWaste are required' });
+        }
 
-        // Check if the user has admin role
-        // if (req.user.role !== 'admin') {
-        //     return res.status(403).json({ status: false, error: 'Access denied' });
-        // }
+        const updatedBinState = await BinStateService.toggleBinState(binType, acceptingWaste);
 
-        // Update the acceptingWaste status using BinStateService
-        const updatedBinState = await BinStateService.toggleAcceptingWaste(acceptingWaste);
-        
         if (!updatedBinState) {
-            return res.status(500).json({ status: false, error: 'Failed to update waste acceptance status' });
+            return res.status(500).json({ status: false, error: 'Failed to update bin state' });
         }
 
         res.status(200).json({ status: true, success: 'Bin state updated successfully', binState: updatedBinState });
     } catch (err) {
-        console.error("Error updating acceptingWaste status:", err);
+        console.error("Error toggling bin state:", err);
         res.status(500).json({ status: false, error: 'Internal server error' });
     }
 };
 
-exports.getAcceptingWasteStatus = async (req, res) => {
+// Get all bin states
+exports.getAllBinStates = async (req, res) => {
     try {
-        const binState = await BinStateService.getAcceptingWasteStatus();
+        const binStates = await BinStateService.getAllBinStates();
 
-        if (!binState) {
-            return res.status(404).json({ status: false, error: 'Bin state not found' });
+        res.status(200).json({ status: true, binStates });
+    } catch (err) {
+        console.error("Error fetching all bin states:", err);
+        res.status(500).json({ status: false, error: 'Internal server error' });
+    }
+};
+
+// Get bin state for a specific bin
+exports.getBinState = async (req, res) => {
+    try {
+        const { binType } = req.params;
+
+        if (!binType) {
+            return res.status(400).json({ status: false, error: 'binType is required' });
         }
 
-        res.status(200).json({
-            status: true,
-            acceptingWaste: binState.acceptingWaste,
-        });
+        const binState = await BinStateService.getBinState(binType);
+
+        res.status(200).json({ status: true, binState });
     } catch (err) {
-        console.error("Error fetching acceptingWaste status:", err);
+        console.error("Error fetching bin state:", err);
         res.status(500).json({ status: false, error: 'Internal server error' });
     }
 };
