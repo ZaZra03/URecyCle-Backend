@@ -17,9 +17,11 @@ router.get("/user", authMiddleware, UserController.getUser);
 
 router.patch('/user/:studentNumber/acceptingWaste', authMiddleware, UserController.toggleAcceptingWaste);
 
-router.patch('/binstate', authMiddleware, BinStateController.toggleAcceptingWaste);
+router.patch('/binstate', authMiddleware, BinStateController.toggleBinState);
 
-router.get('/binstate', authMiddleware, BinStateController.getAcceptingWasteStatus);
+router.get('/binstate', authMiddleware, BinStateController.getAllBinStates);
+
+router.get('/binstate/:binType', authMiddleware, BinStateController.getBinState);
 
 router.get("/all-users", authMiddleware, UserController.getAllUsers);
 
