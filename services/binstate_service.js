@@ -1,12 +1,13 @@
 const BinStateModel = require("../models/binstate_model");
 
 class BinStateService {
-    static async toggleAcceptingWaste(acceptingWaste) {
+    // Toggle acceptingWaste for a specific bin
+    static async toggleBinState(binType, acceptingWaste) {
         try {
-            let binState = await BinStateModel.findOne();
+            let binState = await BinStateModel.findOne({ binType });
 
             if (!binState) {
-                binState = new BinStateModel({ acceptingWaste });
+                binState = new BinStateModel({ binType, acceptingWaste });
             } else {
                 binState.acceptingWaste = acceptingWaste;
             }
@@ -14,20 +15,32 @@ class BinStateService {
             const updatedBinState = await binState.save();
             return updatedBinState;
         } catch (err) {
-            console.error("Error toggling acceptingWaste status:", err.message);
+            console.error(`Error toggling bin state for ${binType}:`, err.message);
             throw err;
         }
     }
 
-    static async getAcceptingWasteStatus() {
+    // Get the acceptingWaste status for all bins
+    static async getAllBinStates() {
         try {
-            const binState = await BinStateModel.findOne();
+            const binStates = await BinStateModel.find();
+            return binStates;
+        } catch (err) {
+            console.error("Error fetching all bin states:", err.message);
+            throw err;
+        }
+    }
+
+    // Get the acceptingWaste status for a specific bin
+    static async getBinState(binType) {
+        try {
+            const binState = await BinStateModel.findOne({ binType });
             if (!binState) {
-                throw new Error('Bin state not found');
+                throw new Error(`Bin state for ${binType} not found`);
             }
             return binState;
         } catch (err) {
-            console.error("Error fetching acceptingWaste status:", err.message);
+            console.error(`Error fetching bin state for ${binType}:`, err.message);
             throw err;
         }
     }
