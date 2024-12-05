@@ -6,7 +6,7 @@ const uri = 'mongodb://127.0.0.1:27017/URecyCle';
 
 
 // Connect to MongoDB
-mongoose.connect(uri)
+mongoose.connect(uri_atlas)
     .then(() => console.log('MongoDB Connected'))
     .catch(err => console.error('MongoDB Connection error:', err));
 
