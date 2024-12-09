@@ -50,6 +50,39 @@ class TransactionService {
             throw err; // Rethrow error to be handled in the controller
         }
     }
+
+    /**
+     * Fetch all transactions based on a specific waste type.
+     * @param {string} wasteType - The type of waste.
+     * @returns {Array} List of transactions.
+     */
+    static async getTransactionsByWasteType(wasteType) {
+        try {
+            const transactions = await TransactionModel.find({ wasteType });
+            return transactions;
+        } catch (err) {
+            console.error("Error fetching transactions by waste type:", err.message);
+            throw err; // Rethrow error to be handled in the controller
+        }
+    }
+
+    /**
+     * Calculate the total points earned for a specific waste type.
+     * @param {string} wasteType - The type of waste.
+     * @returns {number} Total points.
+     */
+    static async getTotalPointsByWasteType(wasteType) {
+        try {
+            const totalPoints = await TransactionModel.aggregate([
+                { $match: { wasteType } }, // Filter by wasteType
+                { $group: { _id: null, totalPoints: { $sum: "$pointsEarned" } } } // Sum pointsEarned
+            ]);
+            return totalPoints.length > 0 ? totalPoints[0].totalPoints : 0; // Return total or 0 if no results
+        } catch (err) {
+            console.error("Error calculating total points by waste type:", err.message);
+            throw err; // Rethrow error to be handled in the controller
+        }
+    }
 }
 
 module.exports = TransactionService;
