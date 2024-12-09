@@ -47,6 +47,10 @@ router.post('/transactions', authMiddleware, TransactionController.createTransac
 
 router.get('/transactions/:studentNumber', authMiddleware, TransactionController.fetchTransactionsByStudentNumber);
 
+router.get('/transactions/:wasteType', authMiddleware, TransactionController.fetchTransactionsByWasteType);
+
+router.get('/transactions/points/:wasteType', authMiddleware, TransactionController.fetchTransactionsByWasteType);
+
 router.get('/total-disposal', authMiddleware, DisposalController.fetchTotalDisposals);
 
 router.get('/all-disposal', authMiddleware, DisposalController.fetchAllDisposals);
