@@ -47,9 +47,9 @@ router.post('/transactions', authMiddleware, TransactionController.createTransac
 
 router.get('/transactions/:studentNumber', authMiddleware, TransactionController.fetchTransactionsByStudentNumber);
 
-router.get('/transactions/:wasteType', TransactionController.fetchTransactionsByWasteType);
+router.get('/transactions/waste/:wasteType', authMiddleware, TransactionController.fetchTransactionsByWasteType);
 
-router.get('/transactions/points/:wasteType', TransactionController.fetchTotalPointsByWasteType);
+router.get('/transactions/points/:wasteType',authMiddleware, TransactionController.fetchTotalPointsByWasteType);
 
 router.get('/total-disposal', authMiddleware, DisposalController.fetchTotalDisposals);
 
